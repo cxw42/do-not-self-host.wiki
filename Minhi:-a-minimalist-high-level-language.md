@@ -1,46 +1,90 @@
+## Basics
 
-A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 6, and Lua (in some order).
+A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 6, Lua, and Turbo Pascal (in some order).
 
-Comments are from `//` to eol.
+- Comments are from `//` to eol.
+- All errors are fatal
 
 ## Data
 
-Terms: `&block` (callable/function), `$string`, `#number`, `:type`, `@array`, `%hash`, `^reference`.  (Future? --- `?boolean`, `*float`).  No allomorphs (dualvars).
+- Variables: 
 
-All variables are lexical; all data structures are held and passed by reference.
+  - Scalars: `&block` (callable/function), `$string`, `#number`, `!reference`
+  - Collections: `@array`, `%hash`.
+  - Future? --- `?boolean`, `*float`.  
 
-No gc, and no way to free allocated memory! :)
+- No allomorphs (dualvars).
+- Hash keys are coerced to strings.  Arrays and hashes stringify to their addresses.
+- Sigils are invariant
+- All variables are lexical.
+- All collections (arrays and hashes) are held and passed by reference.
+- Number `0` and empty string are falsy; all other values are truthy.
 
-Number `0` and empty string are falsy; all other values are truthy.
+- No gc, and no way to free allocated memory! :)
 
 ## Literals
 
-- `\d+` number
-- `0[obx]\d+` base-N number
-- `'str'` string (no interpolation)
+- `\d+`: number
+- `0[obx]\d+`: base-N number
+- `'str'`: string (no interpolation)
 
 Future: float literals?
 
 ## Operators
 
-Precedence high to low.
+Precedence high to low.  Empty rows separate precedence levels.
 
 | Op | Arity | Assoc | Notes |
 |---|---|---|---|
 |`( )`|||Grouping|
-|`is`|2|N|Declare a new lexical variable, type, &c., e.g., `$answer is 42` or `^node is :nodetype`.  The latter creates a new instance.|
-|`.`|2|L|Property access, e.g., `^foo.$bar`|
+||
+|`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`)|
+||
+|`[]`|2|L|Indexing (postcircumfix)|
+|`^`|1|Postfix|Dereference pointer|
+|<td colspan="3">The effect of these is that you can do `@foo[42]=%thing; %thing[#number+1]='yay'; @foo[42][#number+1]` as you would expect.|
+||
+|`\`|1|Prefix|Take address, e.g., `!ptr=\@foo`.  Since this is below the above (!), `\@foo[42]` is the address of the `42` element of `@foo`, not the address of `@foo` plus 42 or some such.|
+||
+|`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.
+||
 |`-`|1|L|Unary minus|
-|MDAS|
-|`~`|||strcat (`+` is always numeric)|
-|`==` &c.|||Value comparisons|
-|`!`|
-|`&&`|||Returns the term, not just a logical value.  Short-circuits.|
-|`\|\|`|||As `&&`|
+||
+|`*`|2|L|Multiplication
+|`/`|2|L|Floor division
+|`%`|2|L|Modulus
+||
+|`+`|2|L|Addition or strcat.  Numeric/string is set by the type of the left operand.
+|`-`|2|L|Subtraction
+||
+|`<=` `>=` `<` `>`|2|N|Comparisons.  Numeric/string is set by the type of the left operand.|
+||
+|`==` `<>` `<=>`|2|N|Comparisons.  Numeric/string is set by the type of the left operand.|
+||
+|`not`|1|Prefix|Logical negation.  Always returns a number, even for string inputs.
+||
+|`and`|2|L|Logical AND.  Returns the term, not just a logical value.  Short-circuits.|
+||
+|`or`|||As `and`, but logical OR|
+||
 |`,`|2|L|List constructor|
+||
 |\<adjacency\>|2|L|Call a block (e.g., `&foo 1,2,3` == `&foo(1,2,3)`|
+||
 |`=`|2|R|Assignment.  Returns the RHS.|
+||
 |`;`|2|L|Separate expressions in a block.  The value of the block is the value of the last expression in the block.|
-|---|---|---|---|
-|(Possible future expansion) `names`|2|N|Name a block, e.g., for `break` statements.  E.g., `foo names ($x=$x+1; break foo; 42)`|
 
+### Possible future expansions
+
+| Op | Arity | Assoc | Notes |
+|---|---|---|---|
+|`names`|2|N|Name a block, e.g., for `break` statements.  E.g., `foo names ($x=$x+1; break foo; 42)`|
+
+## Built-in functions
+
+- `&str(#num)`: stringify `#num`
+- `&num($str[, #base])`: convert `$str` as a number in base `#base` (default 10)
+- `&type(any)`: Return the type of `any`.
+- `&say(...)`: Print `...` then a newline
+- `&hear()`: Read a line, remove the trailing newline, and return the line
