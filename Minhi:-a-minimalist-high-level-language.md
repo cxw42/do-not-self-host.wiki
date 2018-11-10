@@ -39,6 +39,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 |`( )`|||Grouping|
 ||
 |`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`)|
+|`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.|
 ||
 |`[]`|2|L|Indexing (postcircumfix)|
 |`^`|1|Postfix|Dereference pointer|
@@ -46,7 +47,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`\`|1|Prefix|Take address, e.g., `!ptr=\@foo`.  Since this is below the above (!), `\@foo[42]` is the address of the `42` element of `@foo`, not the address of `@foo` plus 42 or some such.|
 ||
-|`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.
+|\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.  *Open question:* should this be at a different precedence level?|
 ||
 |`-`|1|L|Unary minus|
 ||
@@ -65,13 +66,12 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`and`|2|L|Logical AND.  Returns the term, not just a logical value.  Short-circuits.|
 ||
-|`or`|||As `and`, but logical OR|
+|`or`|2|L|As `and`, but logical OR|
 ||
+|`??`/`::`|3|R|Ternary operator.  Doubled up to avoid confusion with sigils.|
 |`,`|2|L|List constructor|
 ||
-|\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.|
-||
-|`->`|2*|R|Define a block.  `-> <oplist> <stmts>`.  E.g., `-> "$a ($a+1)` or, more explicitly, `-> ("$a) ($a+1)`|
+|`->`|2|N|Define a block.  `<oplist> -> <stmts>`.  E.g., `"$a, "$b -> ($a+1)` or, more explicitly, `("$a, "$b) -> ($a+$b+1)`.  Name a dummy variable if it takes no parameters.|
 ||
 |`=`|2|R|Assignment.  Returns the RHS.|
 ||
@@ -90,3 +90,11 @@ Precedence high to low.  Empty rows separate precedence levels.
 - `&type(any)`: Return the type of `any`.
 - `&say(...)`: Print `...` then a newline
 - `&hear()`: Read a line, remove the trailing newline, and return the line
+
+## User-defined functions
+
+Functions are defined with a variable and a block.  Example:
+
+    var &factorial = "#i -> (
+        #i <= 1 ?? 1 :: #i * &factorial(#i-1)
+    )
