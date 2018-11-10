@@ -69,7 +69,9 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`,`|2|L|List constructor|
 ||
-|\<adjacency\>|2|L|Call a block (e.g., `&foo 1,2,3` == `&foo(1,2,3)`|
+|\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.|
+||
+|`->`|2*|R|Define a block.  `-> <oplist> <stmts>`.  E.g., `-> "$a ($a+1)` or, more explicitly, `-> ("$a) ($a+1)`|
 ||
 |`=`|2|R|Assignment.  Returns the RHS.|
 ||
