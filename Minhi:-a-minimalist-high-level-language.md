@@ -49,11 +49,11 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.  *Open question:* should this be at a different precedence level?|
 ||
-|`-`|1|L|Unary minus|
+|`neg`|1|L|Unary minus|
 ||
 |`*`|2|L|Multiplication
 |`/`|2|L|Floor division
-|`%`|2|L|Modulus
+|`mod`|2|L|Modulus
 ||
 |`+`|2|L|Addition or strcat.  Numeric/string is set by the type of the left operand.
 |`-`|2|L|Subtraction
