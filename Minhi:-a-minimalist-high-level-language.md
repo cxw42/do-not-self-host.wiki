@@ -49,7 +49,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.  *Open question:* should this be at a different precedence level?|
 ||
-|`neg`|1|L|Unary minus|
+|`-`|1|L|Unary minus|
 ||
 |`*`|2|L|Multiplication
 |`/`|2|L|Floor division
@@ -60,7 +60,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`<=` `>=` `<` `>`|2|N|Comparisons.  Numeric/string is set by the type of the left operand.|
 ||
-|`==` `<>` `<=>`|2|N|Comparisons.  Numeric/string is set by the type of the left operand.|
+|`=` `<>` `<=>`|2|N|Comparisons.  Numeric/string is set by the type of the left operand.|
 ||
 |`not`|1|Prefix|Logical negation.  Always returns a number, even for string inputs.
 ||
@@ -73,7 +73,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`->`|2|N|Define a block.  `<oplist> -> <stmts>`.  E.g., `"$a, "$b -> ($a+1)` or, more explicitly, `("$a, "$b) -> ($a+$b+1)`.  Name a dummy variable if it takes no parameters.|
 ||
-|`=`|2|R|Assignment.  Returns the RHS.|
+|`:=`|2|R|Assignment.  Returns the RHS.|
 ||
 |`;`|2|L|Separate expressions in a block.  The value of the block is the value of the last expression in the block.|
 
