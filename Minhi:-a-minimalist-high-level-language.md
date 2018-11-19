@@ -14,11 +14,14 @@ A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 
   - Future? --- `?boolean`, `*float`.  
 
 - No allomorphs (dualvars).
-- Hash keys are coerced to strings.  Arrays and hashes stringify to their addresses.
+- Hash keys are coerced to strings.
+- Barewords can be used as hash keys.
+- Arrays and hashes stringify to their addresses.
 - Sigils are invariant
 - All variables are lexical.
 - All collections (arrays and hashes) are held and passed by reference.
 - Number `0` and empty string are falsy; all other values are truthy.
+- `$NA` is the bit bucket: you can write anything to it, but it always reads as 0.  It is special-cased by `->` and `,`.
 
 - No gc, and no way to free allocated memory! :)
 
@@ -38,16 +41,18 @@ Precedence high to low.  Empty rows separate precedence levels.
 |---|---|---|---|
 |`( )`|||Grouping|
 ||
-|`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`)|
+|`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`).  As a special case, quoting anything other than an identifier produces a zero-argument block.  E.g., `1` is a numeric literal (unity), and `"1` is shorthand for the block `"$NA->(1)`.|
 |`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.|
+|`const`|1|Prefix|Declare a new lexical constant.|
 ||
 |`[]`|2|L|Indexing (postcircumfix)|
 |`^`|1|Postfix|Dereference pointer|
 |<td colspan="3">The effect of these is that you can do `@foo[42]=%thing; %thing[#number+1]='yay'; @foo[42][#number+1]` as you would expect.|
 ||
 |`\`|1|Prefix|Take address, e.g., `!ptr=\@foo`.  Since this is below the above (!), `\@foo[42]` is the address of the `42` element of `@foo`, not the address of `@foo` plus 42 or some such.|
+|`++`, `--`|1|Prefix|Preincrement, predecrement.  Postincrement, postdecrement are currently unsupported.
 ||
-|\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.  *Open question:* should this be at a different precedence level?|
+|\<adjacency\>|2|L|Call a block.  Although this is treated as an operator, parens are required: `&foo(1,2,3)`, not `&foo 1,2,3`.  This should simplify the parser.  *Open questions:* should this be at a different precedence level, or handled using an express operator?  Maybe `.`?  E.g., `&foo.(1,2,3)`.|
 ||
 |`-`|1|L|Unary minus|
 ||
@@ -68,10 +73,12 @@ Precedence high to low.  Empty rows separate precedence levels.
 ||
 |`or`|2|L|As `and`, but logical OR|
 ||
-|`??`/`::`|3|R|Ternary operator.  Doubled up to avoid confusion with sigils.|
-|`,`|2|L|List constructor|
+|`??`/`::`|3|R|Ternary operator.  Doubled up to avoid confusion with sigils.  The `::` is optional, so that this operator can double as the if-then.|
+|`,`|2|L|List constructor.  For single-element lists, use `$NA`: `(1,$NA)`|
 ||
-|`->`|2|N|Define a block.  `<oplist> -> <stmts>`.  E.g., `"$a, "$b -> ($a+1)` or, more explicitly, `("$a, "$b) -> ($a+$b+1)`.  Name a dummy variable if it takes no parameters.|
+|`->`|2|N|Define a block.  `<oplist> -> <stmts>`.  E.g., `"$a, "$b -> $a + $b + 1` or, more explicitly, `("$a, "$b) -> ($a + $b + 1)`.  Use `"$NA` as the `<oplist>` if the block takes no parameters.|
+||
+|`..`|2|N|While loop.  The argument on the left is a block that is the conditional, and the argument on the right is a block to execute.  E.g., `var $i=0; "($i<5) .. ( &say($i); ++$i; )`
 ||
 |`:=`|2|R|Assignment.  Returns the RHS.|
 ||
