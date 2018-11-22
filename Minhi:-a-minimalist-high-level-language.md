@@ -9,9 +9,9 @@ A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 
 
 - Variables: 
 
-  - Scalars: `&block` (callable/function), `$string`, `#number`, `!reference`
+  - Scalars: `&block` (callable/function), `$string`, `#number` (signed integer by default), `!reference`
   - Collections: `@array`, `%hash`.
-  - Future? --- `?boolean`, `*float`.  
+  - Future? --- `?boolean`, `*float`.  What about uint, or specific sizes?  Traits?
 
 - No allomorphs (dualvars).
 - Hash keys are coerced to strings.
@@ -42,6 +42,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 |`( )`|||Grouping|
 ||
 |`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`).  As a special case, quoting anything other than an identifier produces a zero-argument block.  E.g., `1` is a numeric literal (unity), and `"1` is shorthand for the block `"$NA->(1)`.|
+||
 |`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.|
 |`const`|1|Prefix|Declare a new lexical constant.|
 ||
@@ -57,7 +58,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 |`-`|1|L|Unary minus|
 ||
 |`*`|2|L|Multiplication
-|`/`|2|L|Floor division
+|`/`|2|L|Division; type is set by the left operand.  Always floor division for integers.
 |`mod`|2|L|Modulus
 ||
 |`+`|2|L|Addition or strcat.  Numeric/string is set by the type of the left operand.
@@ -89,6 +90,16 @@ Precedence high to low.  Empty rows separate precedence levels.
 | Op | Arity | Assoc | Notes |
 |---|---|---|---|
 |`names`|2|N|Name a block, e.g., for `break` statements.  E.g., `foo names ($x=$x+1; break foo; 42)`|
+
+- Logical xor
+
+- Bitwise ops: band, bor, bnot, bxor
+
+- return.
+ - Distinguish blocks from routines - bare blocks are transparent to return.  Maybe `sub` at the same assoc and prec as `->`?
+
+- break, continue.  The .. operator can enable these dynamically in a block it is given.
+
 
 ## Built-in functions
 
