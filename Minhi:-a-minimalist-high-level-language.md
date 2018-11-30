@@ -10,7 +10,7 @@ A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 
 - Variables: 
 
   - Scalars: `&block` (callable/function), `$string`, `#number` (signed integer by default), `!reference`
-  - Collections: `@array`, `%hash`.
+  - Collections: `@array` (0-based indexing), `%hash`.
   - Future? --- `?boolean`, `*float`.  What about uint, or specific sizes?  Traits?
 
 - No allomorphs (dualvars).
@@ -41,12 +41,13 @@ Precedence high to low.  Empty rows separate precedence levels.
 |---|---|---|---|
 |`( )`|||Grouping|
 ||
-|`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`).  As a special case, quoting anything other than an identifier produces a zero-argument block.  E.g., `1` is a numeric literal (unity), and `"1` is shorthand for the block `"$NA->(1)`.|
+|`"`|1|Prefix|Make a symbol reference (e.g., `"$foo`).  As a special case, quoting anything other than an identifier produces a block.  E.g., `1` is a numeric literal (unity), and `"1` is shorthand for the block whose only element is the expression `1`.|
+|`sub`|1|Prefix|As `"`, but only works on blocks, and makes the block a routine.  `return` (to be added) will exit the innermost enclosing routine.|
 ||
 |`var`|1|Prefix|Declare a new lexical variable.  E.g., `var "$answer`.  Returns a reference to the new variable, so that you can do `var "$x=42` as you would expect.|
 |`const`|1|Prefix|Declare a new lexical constant.|
 ||
-|`[]`|2|L|Indexing (postcircumfix)|
+|`[]`|2|L|Indexing (postcircumfix).  _TODO_: Maybe also function calls?  `@x[1]` and `&x[1]` are unambiguously distinguished by the sigil.|
 |`^`|1|Postfix|Dereference pointer|
 |<td colspan="3">The effect of these is that you can do `@foo[42]=%thing; %thing[#number+1]='yay'; @foo[42][#number+1]` as you would expect.|
 ||
@@ -77,9 +78,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 |`??`/`::`|3|R|Ternary operator.  Doubled up to avoid confusion with sigils.  The `::` is optional, so that this operator can double as the if-then.|
 |`,`|2|L|List constructor.  For single-element lists, use `$NA`: `(1,$NA)`|
 ||
-|`->`|2|N|Define a block.  `<oplist> -> <stmts>`.  E.g., `"$a, "$b -> $a + $b + 1` or, more explicitly, `("$a, "$b) -> ($a + $b + 1)`.  Use `"$NA` as the `<oplist>` if the block takes no parameters.|
-||
-|`..`|2|N|While loop.  The argument on the left is a block that is the conditional, and the argument on the right is a block to execute.  E.g., `var $i=0; "($i<5) .. ( &say($i); ++$i; )`
+|`..`|2|N|While loop.  The argument on the left is a block that is the conditional, and the argument on the right is a block to execute.  E.g., `var #i=0; "(#i<5) .. ( &say(#i); ++#i; )`
 ||
 |`:=`|2|R|Assignment.  Returns the RHS.|
 ||
@@ -96,7 +95,6 @@ Precedence high to low.  Empty rows separate precedence levels.
 - Bitwise ops: band, bor, bnot, bxor
 
 - return.
- - Distinguish blocks from routines - bare blocks are transparent to return.  Maybe `sub` at the same assoc and prec as `->`?
 
 - break, continue.  The .. operator can enable these dynamically in a block it is given.
 
@@ -113,6 +111,12 @@ Precedence high to low.  Empty rows separate precedence levels.
 
 Functions are defined with a variable and a block.  Example:
 
-    var &factorial = "#i -> (
-        #i <= 1 ?? 1 :: #i * &factorial(#i-1)
+    var "&factorial = sub (
+        #0 <= 1 ?? 1 :: #0 * &factorial(#0 - 1)
     )
+
+Args are in `@ARG` automatically.  Also, any identifier that is `/^\d$/` refers to that element of `@_`.  
+
+The main program is a routine, and `$0..$9` are the first ten arguments, not counting the program name.
+
+`$PROGRAM` is the program name (bash's `$0`).
