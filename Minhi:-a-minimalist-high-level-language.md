@@ -101,7 +101,7 @@ Precedence high to low.  Empty rows separate precedence levels.
 
 ## Built-in functions
 
-- `&str(#num)`: stringify `#num`
+- `&str(any)`: stringify `any`
 - `&num($str[, #base])`: convert `$str` as a number in base `#base` (default 10)
 - `&type(any)`: Return the type of `any`.
 - `&say(...)`: Print `...` then a newline
@@ -115,7 +115,7 @@ Functions are defined with a variable and a block.  Example:
         #0 <= 1 ?? 1 :: #0 * &factorial(#0 - 1)
     )
 
-Args are in `@ARG` automatically.  Also, any identifier that is `/^\d$/` refers to that element of `@_`.  
+Args are in `@ARG` automatically.  Also, any identifier that is `/^(?<sigil>)\d$/` refers to that element of `@_`.  At present, no coercion is performed - `&foo(42)` will die if `&foo` tries to access `$1`.  Access through `@ARG` if the type is unknown.  Coercion may be added later.
 
 The main program is a routine, and `$0..$9` are the first ten arguments, not counting the program name.
 
