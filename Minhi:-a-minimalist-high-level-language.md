@@ -9,11 +9,14 @@ E.g., `array@ += 5` (append); `hash% += a=>1` or `hash% += ('a',1) (create key);
 
 - Unlike the examples in the preceding paragraph, `input $` will give a parse error, as barewords cannot be coerced.  (The rule against bareword coercion occurred to me as I was typing this example, and is intended to prevent precisely that sort of ambiguity.)  
 - add low-precedence infix `for`, e.g., `"(&say(ARG@[1], ' has value ', ARG@[0])) for values@`.  
-- With postsigils, `/(?<sigil>)\d\+/` is no longer available as an alias for `ARG` elements.  Perhaps `/\^\d\+(?<sigil>)/`?  It isn't confusable with postfix `^`, since a digit can't follow postfix `^`.
+- With postsigils, `/(?<sigil>)\d\+/` is no longer available as an alias for `ARG` elements.  
+ - Perhaps `/\^\d\+(?<sigil>)/`?  It isn't confusable with postfix `^`, since a digit can't follow postfix `^`.
+ - Or maybe `**`?  Inspired by the Raku "Whatever star", but a unique token.  So `"(&say(**[1],' has value ', **[0])) for values@`.  
+ - Or `` ` ``?  `` "(&say(`[1],' has value ', `[0])) for values@ ``?  (Thanks to [mcandre](https://gist.github.com/mcandre/8d76e076b2495fd8b36f439ec5033116) for escaping rules)
 
 ## Basics
 
-A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, VBA, Perl 6, Lua, and Turbo Pascal (in some order).
+A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, VBA, Raku, Lua, and Turbo Pascal (in some order).
 
 - Comments are from `//` to eol.
 - All errors are fatal
