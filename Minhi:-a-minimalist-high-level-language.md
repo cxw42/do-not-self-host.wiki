@@ -1,6 +1,19 @@
+TODO: 
+
+- Postfix sigils instead of prefix
+- a sigil by itself is a postfix coercion operator
+- add `+=` and `-=` (but, for minimalism, not the other `<op>=`)
+- add fat comma.  
+
+E.g., `array@ += 5` (append); `hash% += a=>1` or `hash% += ('a',1) (create key); `hash% -= 'a'` (delete key/value pair); `num#$ < 'a'` (lexicographic comparison; base 10 assumed); `input$# > 10` (numeric comparison; base 10 assumed).  The latter can alternatively be `input$#>10`, `input$ #> 10`, or `input$ # > 10`.  The change to postfix sigils is so you don't have to remember which is controlling in `$input# > 10` - with postfix, the one closest to the operator controls.
+
+- Unlike the examples in the preceding paragraph, `input $` will give a parse error, as barewords cannot be coerced.  (The rule against bareword coercion occurred to me as I was typing this example, and is intended to prevent precisely that sort of ambiguity.)  
+- add low-precedence infix `for`, e.g., `"(&say(ARG@[1], ' has value ', ARG@[0])) for values@`.  
+- With postsigils, `/(?<sigil>)\d\+/` is no longer available as an alias for `ARG` elements.  Perhaps `/\^\d\+(?<sigil>)/`?  It isn't confusable with postfix `^`, since a digit can't follow postfix `^`.
+
 ## Basics
 
-A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, Perl 6, Lua, and Turbo Pascal (in some order).
+A Minhi program is exactly a Minhi expression.  Minhi is inspired by Perl, VBA, Perl 6, Lua, and Turbo Pascal (in some order).
 
 - Comments are from `//` to eol.
 - All errors are fatal
